@@ -1,0 +1,916 @@
+openapi: 3.0.0
+info:
+  description: Тестовая документация =3
+  license:
+    name: Documentation of MathPath
+    url: https://example.com/license
+  title: MathPath
+  version: 0.0.4
+servers:
+- description: Локальный сервер для разработки
+  url: http://api.dev.local/v1
+tags:
+- description: Пользователь
+  name: Student
+- description: Предмет
+  name: Subject
+- description: Тема внутри предмета
+  name: Topic
+- description: Теория по теме
+  name: Theory
+- description: Карточки по теме
+  name: Cards
+- description: Тест по теме
+  name: Test
+- description: Колесо Фортуны
+  name: FortuneWheel
+paths:
+  /auth/login:
+    post:
+      operationId: login_student
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogIn"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: string
+          description: Успешная авторизация. Возвращает API key
+        "401":
+          description: Неверные учетные данные
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security: []
+      summary: Авторизация пользователя
+      x-openapi-router-controller: my_flask_api.controllers.default_controller
+  /fortuneWheel:
+    get:
+      description: Получить список призов для колеса фортуны
+      operationId: get_fortune_wheel_prizes
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Prize"
+                type: array
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Список призов
+      tags:
+      - fortuneWheel
+      x-openapi-router-controller: my_flask_api.controllers.fortune_wheel_controller
+  /fortuneWheel/{student_id}:
+    delete:
+      description: "Удаляет использованный приз из инвентаря, используя ID студент\
+        а и приза"
+      operationId: delete_prize_inventary
+      parameters:
+      - explode: false
+        in: path
+        name: student_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Student/properties/id"
+        style: simple
+      - explode: true
+        in: query
+        name: prize_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Prize/properties/id"
+        style: form
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Inventory"
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Использовать приз
+      tags:
+      - fortuneWheel
+      x-openapi-router-controller: my_flask_api.controllers.fortune_wheel_controller
+    get:
+      description: "Получаем массив призов, которые выигрывал пользователь"
+      operationId: get_inventory_by_student_id
+      parameters:
+      - explode: false
+        in: path
+        name: student_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Student/properties/id"
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Inventory"
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Получаем инвентарь студента
+      tags:
+      - fortuneWheel
+      x-openapi-router-controller: my_flask_api.controllers.fortune_wheel_controller
+    post:
+      description: Помещает полученный приз в инвентарь пользователя
+      operationId: post_prize_in_inventory
+      parameters:
+      - explode: false
+        in: path
+        name: student_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Student/properties/id"
+        style: simple
+      - explode: true
+        in: query
+        name: prize_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Prize/properties/id"
+        style: form
+      requestBody:
+        content:
+          application/json;charset=UTF-8:
+            schema:
+              items:
+                format: int64
+                type: integer
+              type: array
+        required: true
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Inventory"
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Результат прокрутки колеса Фортуны
+      tags:
+      - fortuneWheel
+      x-openapi-router-controller: my_flask_api.controllers.fortune_wheel_controller
+    put:
+      description: Снимает скрепки за прокрутку со счета студента
+      operationId: put_count_clips_from_fortune_wheel
+      parameters:
+      - explode: false
+        in: path
+        name: student_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Student/properties/id"
+        style: simple
+      requestBody:
+        content:
+          application/json;charset=UTF-8:
+            schema:
+              format: int64
+              type: integer
+        required: true
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Student/properties/clips"
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Результат прокрутки колеса Фортуны
+      tags:
+      - fortuneWheel
+      x-openapi-router-controller: my_flask_api.controllers.fortune_wheel_controller
+  /question/answers:
+    get:
+      description: Возвращает ответы по ID вопроса
+      operationId: get_answers_by_question_id
+      parameters:
+      - description: Идентификатор вопроса
+        explode: true
+        in: query
+        name: question_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Question/properties/id"
+        style: form
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Answer"
+                type: array
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Ответы на вопрос
+      tags:
+      - test
+      x-openapi-router-controller: my_flask_api.controllers.test_controller
+  /student/{student_id}:
+    get:
+      description: Запрашиваются данные студента по его ID
+      operationId: get_student_by_id
+      parameters:
+      - explode: false
+        in: path
+        name: student_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Student/properties/id"
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Student"
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Аккаунт студента
+      tags:
+      - student
+      x-openapi-router-controller: my_flask_api.controllers.student_controller
+  /subject/topics:
+    get:
+      description: По ID предмета получаем список всех тем (этого предмета)
+      operationId: get_topics_by_subject_id
+      parameters:
+      - description: Идентификатор предмета
+        explode: true
+        in: query
+        name: subject_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Subject/properties/id"
+        style: form
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Topic"
+                type: array
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Темы предмета
+      tags:
+      - subject
+      x-openapi-router-controller: my_flask_api.controllers.subject_controller
+  /subjects:
+    get:
+      description: Возвращает все предметы
+      operationId: get_subjects
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Subject"
+                type: array
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Список предметов
+      tags:
+      - subject
+      x-openapi-router-controller: my_flask_api.controllers.subject_controller
+  /test/questions:
+    get:
+      description: Возвращает вопросы для теста по ID теста
+      operationId: get_questions_by_test_id
+      parameters:
+      - description: Идентификатор теста
+        explode: true
+        in: query
+        name: test_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Test_info/properties/id"
+        style: form
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Question"
+                type: array
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Вопросы теста
+      tags:
+      - test
+      x-openapi-router-controller: my_flask_api.controllers.test_controller
+  /test/result:
+    post:
+      description: "Создает в БД запись о результатах прохождения теста, возвращае\
+        т результат и обновляет счетчик скрепок пользователя"
+      operationId: post_test_result
+      requestBody:
+        content:
+          application/json;charset=UTF-8:
+            schema:
+              items:
+                $ref: "#/components/schemas/Answer"
+              type: array
+        required: true
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Test_result"
+          description: Подтверждение успешного сохранения
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Обработка результатов теста
+      tags:
+      - test
+      x-openapi-router-controller: my_flask_api.controllers.test_controller
+  /topic/cards:
+    get:
+      description: Возвращает массив карточек по ID темы
+      operationId: get_cards_by_topic_id
+      parameters:
+      - description: Идентификатор темы
+        explode: true
+        in: query
+        name: topic_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Topic/properties/id"
+        style: form
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                items:
+                  $ref: "#/components/schemas/Card"
+                type: array
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Карточки по теме
+      tags:
+      - cards
+      x-openapi-router-controller: my_flask_api.controllers.cards_controller
+  /topic/test:
+    get:
+      description: Возвращает информацию о тесте по ID теста
+      operationId: get_test_info_by_id
+      parameters:
+      - description: Идентификатор теста
+        explode: true
+        in: query
+        name: test_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Test_info/properties/id"
+        style: form
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Test_info"
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Информация о тесте для пользователя
+      tags:
+      - topic
+      x-openapi-router-controller: my_flask_api.controllers.topic_controller
+  /topic/theory:
+    get:
+      description: Возвращает теоретический материал по ID теории
+      operationId: get_theory_by_id
+      parameters:
+      - description: Идентификатор теории
+        explode: true
+        in: query
+        name: theory_id
+        required: true
+        schema:
+          $ref: "#/components/schemas/Theory/properties/id"
+        style: form
+      responses:
+        "200":
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Theory"
+          description: Запрос выполнен успешно.
+        "400":
+          description: "Некорректный, неправильно сформированный запрос."
+        "404":
+          description: Запрошенный ресурс не найден на сервере.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Теория по теме
+      tags:
+      - theory
+      x-openapi-router-controller: my_flask_api.controllers.theory_controller
+  /user/logout:
+    get:
+      description: Завершает текущий сеанс вошедшего в систему пользователя.
+      operationId: logout_student
+      parameters: []
+      responses:
+        "200":
+          description: Запрос выполнен успешно.
+        "401":
+          description: Токен недействителен или отсутствует.
+        default:
+          content:
+            application/json;charset=UTF-8:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Возвращает подробный отчет об ошибке.
+      security:
+      - api_key: []
+      summary: Выйти из системы.
+      tags:
+      - student
+      x-openapi-router-controller: my_flask_api.controllers.student_controller
+components:
+  schemas:
+    Prize:
+      example:
+        name: Обложка на студенческий билет
+        id: 2
+      properties:
+        id:
+          description: ID приза
+          example: 2
+          format: int64
+          title: id
+          type: integer
+        name:
+          description: Название приза
+          example: Обложка на студенческий билет
+          title: name
+          type: string
+      title: Prize
+      type: object
+    Inventory:
+      items:
+        $ref: "#/components/schemas/Inventory_inner"
+      type: array
+    Student:
+      example:
+        img: "{}"
+        clips: 42
+        last_name: Константинопольский
+        id: 36
+        first_name: Константин
+        group: MM-305
+      properties:
+        id:
+          example: 36
+          format: int64
+          title: id
+          type: integer
+        first_name:
+          description: Имя студента
+          example: Константин
+          title: first_name
+          type: string
+        last_name:
+          description: Фамилия студента
+          example: Константинопольский
+          title: last_name
+          type: string
+        img:
+          description: Изображенние в профиле
+          title: img
+          type: object
+        group:
+          description: Группа студента
+          example: MM-305
+          title: group
+          type: string
+        clips:
+          description: Скрепки
+          example: 42
+          format: int64
+          minimum: 0
+          title: clips
+          type: integer
+      required:
+      - first_name
+      - last_name
+      title: Student
+      type: object
+    Subject:
+      example:
+        name: Математический анализ
+        id: 1
+      properties:
+        id:
+          example: 1
+          format: int64
+          title: id
+          type: integer
+        name:
+          description: Название предмета
+          example: Математический анализ
+          title: name
+          type: string
+      required:
+      - name
+      title: Subject
+      type: object
+    Topic:
+      example:
+        test: "{}"
+        name: Экстремум функции на отрезке
+        id: 1
+        theory: "{}"
+      properties:
+        id:
+          example: 1
+          format: int64
+          title: id
+          type: integer
+        name:
+          description: Название темы
+          example: Экстремум функции на отрезке
+          title: name
+          type: string
+        theory:
+          $ref: "#/components/schemas/Theory/properties/id"
+        test:
+          $ref: "#/components/schemas/Test_info/properties/id"
+      required:
+      - name
+      title: Topic
+      type: object
+    Theory:
+      example:
+        id: 1
+        body: Тут представьте материал
+      properties:
+        id:
+          description: ID теории
+          example: 1
+          format: int64
+          title: id
+          type: integer
+        body:
+          description: Материал к обучению (тестовый вариант)
+          example: Тут представьте материал
+          title: body
+          type: string
+      title: Theory
+      type: object
+    Card:
+      example:
+        name: Определение точки локального минимума
+        id: 1
+        body: "{}"
+      properties:
+        id:
+          description: ID карточки
+          example: 1
+          format: int64
+          title: id
+          type: integer
+        name:
+          description: Название карточки
+          example: Определение точки локального минимума
+          title: name
+          type: string
+        body:
+          description: Содержимое карточки (тестовый вариант)
+          title: body
+          type: object
+      title: Card
+      type: object
+    Test_info:
+      example:
+        received_clips: 2
+        clips: 3
+        id: 1
+      properties:
+        id:
+          description: ID теста
+          example: 1
+          format: int64
+          title: id
+          type: integer
+        clips:
+          description: Количество скрепок за тест
+          example: 3
+          format: int64
+          title: clips
+          type: integer
+        received_clips:
+          description: Количество полученных скрепок за тест
+          example: 2
+          format: int64
+          minimum: 0
+          title: received_clips
+          type: integer
+      title: Test_info
+      type: object
+    Test_result:
+      example:
+        received_clips: "{}"
+        received_points: 2
+        max_points: 15
+      properties:
+        max_points:
+          description: Баллов в тесте всего
+          example: 15
+          format: int64
+          title: max_points
+          type: integer
+        received_points:
+          description: Кол-во полученных баллов
+          example: 2
+          format: int64
+          title: received_points
+          type: integer
+        received_clips:
+          $ref: "#/components/schemas/Student/properties/clips"
+      title: Test_result
+      type: object
+    Question:
+      example:
+        id: 2
+        body:
+          text: Сколько пальцев на руках?
+          imageUrl: https://example.com/images/question1.png
+        type: many_answers
+        points: 2
+      properties:
+        id:
+          description: ID вопроса
+          example: 2
+          format: int64
+          title: id
+          type: integer
+        points:
+          description: Кол-во баллов за вопрос
+          example: 2
+          format: int64
+          title: points
+          type: integer
+        body:
+          description: Содержимое вопроса (текст +- картинки)
+          example:
+            text: Сколько пальцев на руках?
+            imageUrl: https://example.com/images/question1.png
+          title: body
+          type: object
+        type:
+          description: Множественный выбор/одиночный выбор ответов/та
+          enum:
+          - many_answers
+          - one_answers
+          title: type
+          type: string
+      title: Question
+      type: object
+    Answer:
+      example:
+        correct: true
+        id: 2
+        body: Ответ 11
+      properties:
+        id:
+          description: ID ответа
+          example: 2
+          format: int64
+          title: id
+          type: integer
+        body:
+          description: Содержимое ответа
+          example: Ответ 11
+          title: body
+          type: string
+        correct:
+          description: "Флаг, обозначающий, что ответ верный"
+          example: true
+          title: correct
+          type: boolean
+      title: Answer
+      type: object
+    LogIn:
+      example:
+        password: C67sl9pol
+        username: konstantin.konstantinopolsky
+      properties:
+        username:
+          description: Логин пользователя
+          example: konstantin.konstantinopolsky
+          title: username
+          type: string
+        password:
+          description: Пароль пользователя
+          example: C67sl9pol
+          title: password
+          type: string
+      title: LogIn
+      type: object
+    Error:
+      example:
+        code: code
+        message: message
+      properties:
+        code:
+          title: code
+          type: string
+        message:
+          title: message
+          type: string
+      required:
+      - code
+      - message
+      title: Error
+      type: object
+    Inventory_inner:
+      example:
+        count: 0
+        prize:
+          name: Обложка на студенческий билет
+          id: 2
+      properties:
+        prize:
+          $ref: "#/components/schemas/Prize"
+        count:
+          example: 0
+          format: int64
+          title: count
+          type: integer
+      title: Inventory_inner
+      type: object
+  securitySchemes:
+    api_key:
+      in: header
+      name: api_key
+      type: apiKey
+      x-apikeyInfoFunc: my_flask_api.controllers.security_controller.info_from_api_key
